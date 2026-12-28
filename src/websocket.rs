@@ -700,9 +700,18 @@ mod tests {
         Config::set_option("custom-rendezvous-server".to_string(), "".to_string());
         Config::set_option("relay-server".to_string(), "".to_string());
         Config::set_option("api-server".to_string(), "".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("wss://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("wss://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("wss://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // api-server empty -> built-in https://rd.bobohome.store:8415 -> wss + WS_RENDEZVOUS_PORT
         assert_eq!(
             check_ws(&format!("rustdesk.com:{}", RENDEZVOUS_PORT)),
@@ -723,16 +732,16 @@ mod tests {
             "https://api.rustdesk.com".to_string(),
         );
         assert_eq!(
-            check_ws("[0:0:0:0:0:0:0:1]:21115"),
-            "wss://[0:0:0:0:0:0:0:1]:21118"
+            check_ws(&format!("[0:0:0:0:0:0:0:1]:{}", RENDEZVOUS_PORT - 1)),
+            format!("wss://[0:0:0:0:0:0:0:1]:{}", WS_RENDEZVOUS_PORT)
         );
         assert_eq!(
-            check_ws("[0:0:0:0:0:0:0:1]:21116"),
-            "wss://[0:0:0:0:0:0:0:1]:21118"
+            check_ws(&format!("[0:0:0:0:0:0:0:1]:{}", RENDEZVOUS_PORT)),
+            format!("wss://[0:0:0:0:0:0:0:1]:{}", WS_RENDEZVOUS_PORT)
         );
         assert_eq!(
-            check_ws("[0:0:0:0:0:0:0:1]:21117"),
-            "wss://[0:0:0:0:0:0:0:1]:21119"
+            check_ws(&format!("[0:0:0:0:0:0:0:1]:{}", RELAY_PORT)),
+            format!("wss://[0:0:0:0:0:0:0:1]:{}", WS_RELAY_PORT)
         );
         assert_eq!(
             check_ws(&format!("rustdesk.com:{}", RENDEZVOUS_PORT)),
@@ -747,10 +756,22 @@ mod tests {
             "wss://rustdesk.com/ws/relay"
         );
         // set relay-server with default port
-        Config::set_option("relay-server".to_string(), "127.0.0.1:21117".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        Config::set_option(
+            "relay-server".to_string(),
+            format!("127.0.0.1:{}", RELAY_PORT),
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("wss://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("wss://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("wss://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server with custom port
         Config::set_option("relay-server".to_string(), "127.0.0.1:34567".to_string());
         assert_eq!(
@@ -773,23 +794,59 @@ mod tests {
         );
         Config::set_option("relay-server".to_string(), "".to_string());
         Config::set_option("api-server".to_string(), "".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server without port
         Config::set_option("relay-server".to_string(), "127.0.0.1".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server with default port
-        Config::set_option("relay-server".to_string(), "127.0.0.1:21117".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        Config::set_option(
+            "relay-server".to_string(),
+            format!("127.0.0.1:{}", RELAY_PORT),
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server with custom port
         Config::set_option("relay-server".to_string(), "127.0.0.1:34567".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
         assert_eq!(check_ws("127.0.0.1:34567"), "ws://127.0.0.1:34569");
 
         // set custom-rendezvous-server without default port
@@ -799,23 +856,59 @@ mod tests {
         );
         Config::set_option("relay-server".to_string(), "".to_string());
         Config::set_option("api-server".to_string(), "".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server without port
         Config::set_option("relay-server".to_string(), "127.0.0.1".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server with default port
-        Config::set_option("relay-server".to_string(), "127.0.0.1:21117".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        Config::set_option(
+            "relay-server".to_string(),
+            format!("127.0.0.1:{}", RELAY_PORT),
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server with custom port
         Config::set_option("relay-server".to_string(), "127.0.0.1:34567".to_string());
-        assert_eq!(check_ws("127.0.0.1:21115"), "ws://127.0.0.1:21118");
-        assert_eq!(check_ws("127.0.0.1:21116"), "ws://127.0.0.1:21118");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT - 1)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RENDEZVOUS_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RENDEZVOUS_PORT)
+        );
         assert_eq!(check_ws("127.0.0.1:34567"), "ws://127.0.0.1:34569");
 
         // set custom-rendezvous-server with custom port
@@ -832,12 +925,21 @@ mod tests {
         Config::set_option("relay-server".to_string(), "127.0.0.1".to_string());
         assert_eq!(check_ws("127.0.0.1:23455"), "ws://127.0.0.1:23458");
         assert_eq!(check_ws("127.0.0.1:23456"), "ws://127.0.0.1:23458");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server with default port
-        Config::set_option("relay-server".to_string(), "127.0.0.1:21117".to_string());
+        Config::set_option(
+            "relay-server".to_string(),
+            format!("127.0.0.1:{}", RELAY_PORT),
+        );
         assert_eq!(check_ws("127.0.0.1:23455"), "ws://127.0.0.1:23458");
         assert_eq!(check_ws("127.0.0.1:23456"), "ws://127.0.0.1:23458");
-        assert_eq!(check_ws("127.0.0.1:21117"), "ws://127.0.0.1:21119");
+        assert_eq!(
+            check_ws(&format!("127.0.0.1:{}", RELAY_PORT)),
+            format!("ws://127.0.0.1:{}", WS_RELAY_PORT)
+        );
         // set relay-server with custom port
         Config::set_option("relay-server".to_string(), "127.0.0.1:34567".to_string());
         assert_eq!(check_ws("127.0.0.1:23455"), "ws://127.0.0.1:23458");
